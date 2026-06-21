@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ashaaz Car Rental — pick a date, see what's free, book it</title>
+<meta name="description" content="Ashaaz Car Rental — a small, four-car fleet in Victoria. Check live availability and reserve a car online." />
+<style>
+/* ===================================================================
+   TOKENS
+   =================================================================== */
+:root{
+  --asphalt:#1F2422;
+  --asphalt-soft:#2B3230;
+  --chalk:#F4F5F1;
+  --plate:#FFFFFF;
+  --ink:#21262B;
+  --slate:#4B5A63;
+  --slate-soft:#7C8A91;
+  --amber:#E8762C;
+  --amber-dark:#C75F1B;
+  --amber-soft:#FCE7D7;
+  --green:#2E7D5B;
+  --green-soft:#E1F0E8;
+  --red:#C1473A;
+  --red-soft:#F8E2DF;
+  --border:#DBDDD4;
+  --radius:10px;
+  --radius-lg:16px;
+  --shadow:0 4px 14px rgba(31,36,34,0.08);
+  --shadow-lg:0 14px 36px rgba(31,36,34,0.16);
+  --display:"Arial Narrow","Helvetica Neue Condensed",Arial,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+
+/* ===================================================================
+   RESET + BASE
+   =================================================================== */
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:var(--body);
+  color:var(--ink);
+  background:var(--chalk);
+  -webkit-font-smoothing:antialiased;
+}
+img,svg{display:block;max-width:100%;}
+a{color:inherit;}
+button{font-family:inherit;cursor:pointer;}
+h1,h2,h3,p,ul,ol{margin:0;}
+ul,ol{padding:0;list-style:none;}
+input,textarea{font-family:inherit;font-size:15px;}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto;}
+  *{animation:none !important;transition:none !important;}
+}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px;}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--amber-dark);
+}
+.section{padding:64px 0;}
+.section--tight{padding:40px 0;}
+.section-head{margin-bottom:32px;max-width:640px;}
+.section-head h2{
+  font-family:var(--display);
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.01em;
+  font-size:clamp(26px,4vw,38px);
+  margin:6px 0 10px;
+  color:var(--asphalt);
+}
+.section-head p{color:var(--slate);font-size:16px;line-height:1.55;}
+.hr{border:none;border-top:1px solid var(--border);}
+
+/* ===================================================================
+   BUTTONS
+   =================================================================== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:2px solid transparent;border-radius:999px;
+  padding:13px 26px;
+  font-size:15px;font-weight:700;
+  text-decoration:none;
+  transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+  white-space:nowrap;
+}
+.btn:hover{transform:translateY(-1px);}
+.btn:active{transform:translateY(0);}
+.btn--primary{background:var(--amber);color:#fff;box-shadow:0 6px 16px rgba(232,118,44,.34);}
+.btn--primary:hover{background:var(--amber-dark);}
+.btn--dark{background:var(--asphalt);color:#fff;}
+.btn--dark:hover{background:var(--asphalt-soft);}
+.btn--ghost{background:transparent;color:var(--asphalt);border-color:var(--asphalt);}
+.btn--ghost:hover{background:var(--asphalt);color:#fff;}
+.btn--sm{padding:9px 16px;font-size:13px;border-radius:999px;}
+.btn--danger{background:transparent;color:var(--red);border-color:var(--red);}
+.btn--danger:hover{background:var(--red);color:#fff;}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none !important;box-shadow:none !important;}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;}
+
+/* ===================================================================
+   PLATE BADGE (signature element)
+   =================================================================== */
+.plate{
+  display:inline-flex;flex-direction:column;align-items:center;
+  background:linear-gradient(180deg,#ffffff,#eef0ea);
+  border:2px solid var(--asphalt);
+  border-radius:6px;
+  padding:5px 12px 4px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.7), 0 2px 5px rgba(0,0,0,.15);
+  line-height:1;
+}
+.plate__code{
+  font-family:var(--mono);font-weight:800;letter-spacing:2px;
+  font-size:15px;color:var(--asphalt);
+}
+.plate__state{
+  font-family:var(--display);font-size:8px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--slate);margin-top:2px;
+}
+.plate--sm .plate__code{font-size:12px;letter-spacing:1px;}
+.plate--lg .plate__code{font-size:22px;}
+
+/* ===================================================================
+   HEADER / NAV
+   =================================================================== */
+.site-header{
+  position:sticky;top:0;z-index:40;
+  background:rgba(244,245,241,.92);
+  backdrop-filter:saturate(140%) blur(6px);
+  border-bottom:1px solid var(--border);
+}
+.nav{
+  max-width:1080px;margin:0 auto;padding:14px 24px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.brand{
+  font-family:var(--display);font-weight:800;text-decoration:none;
+  font-size:19px;letter-spacing:.02em;color:var(--asphalt);
+  display:flex;align-items:baseline;gap:6px;
+}
+.brand span{color:var(--amber-dark);font-size:12px;letter-spacing:.16em;}
+.nav-links{display:flex;gap:6px;align-items:center;}
+.nav-links a{
+  display:inline-block;padding:9px 14px;border-radius:999px;
+  text-decoration:none;font-weight:600;font-size:14.5px;color:var(--slate);
+  transition:background .15s ease,color .15s ease;
+}
+.nav-links a:hover{background:rgba(31,36,34,.06);color:var(--ink);}
+.nav-links a.is-active{background:var(--asphalt);color:#fff;}
+.nav-toggle{
+  display:none;background:none;border:2px solid var(--asphalt);border-radius:8px;
+  width:40px;height:36px;align-items:center;justify-content:center;
+}
+.nav-toggle span,.nav-toggle span::before,.nav-toggle span::after{
+  content:"";display:block;width:18px;height:2px;background:var(--asphalt);position:relative;
+}
+.nav-toggle span::before{position:absolute;top:-6px;}
+.nav-toggle span::after{position:absolute;top:6px;}
+
+@media (max-width:760px){
+  .nav-toggle{display:flex;}
+  .nav-links{
+    position:absolute;top:64px;left:0;right:0;
+    background:var(--chalk);border-bottom:1px solid var(--border);
+    flex-direction:column;align-items:stretch;padding:10px 16px 16px;gap:2px;
+    box-shadow:var(--shadow);
+    display:none;
+  }
+  .nav-links.is-open{display:flex;}
+  .nav-links a{padding:12px 14px;}
+}
+
+/* demo banner */
+.demo-banner{
+  background:var(--asphalt);color:#fff;font-size:13px;text-align:center;
+  padding:9px 16px;
+}
+.demo-banner a{color:var(--amber);text-decoration:underline;}
+
+/* ===================================================================
+   HOME — HERO
+   =================================================================== */
+.hero{
+  background:var(--asphalt);color:#fff;
+  padding:72px 0 64px;
+  position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;inset:auto -10% -60% -10%;
+  height:220px;border-top:3px dashed rgba(255,255,255,.08);
+  transform:rotate(-2deg);
+}
+.hero-grid{
+  display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;
+}
+.hero h1{
+  font-family:var(--display);font-weight:800;text-transform:uppercase;
+  font-size:clamp(34px,5.4vw,56px);line-height:1.04;letter-spacing:.005em;
+  margin:14px 0 18px;
+}
+.hero p.lead{
+  font-size:17px;line-height:1.6;color:#D9DEDA;max-width:480px;margin-bottom:28px;
+}
+.hero .eyebrow{color:var(--amber);}
+.hero-plate-badge{
+  display:inline-flex;align-items:center;gap:10px;margin-bottom:22px;
+}
+.hero-plate-badge .plate__state{color:var(--asphalt);}
+
+.finder{
+  background:var(--plate);border-radius:var(--radius-lg);
+  padding:22px;box-shadow:var(--shadow-lg);
+  color:var(--ink);
+}
+.finder h3{
+  font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;
+  font-size:14px;color:var(--slate);margin-bottom:14px;
+}
+.finder-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:12.5px;font-weight:700;color:var(--slate);}
+.field input,.field textarea{
+  border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;
+  font-size:15px;color:var(--ink);background:#fff;
+}
+.field input:focus,.field textarea:focus{border-color:var(--amber);}
+.finder .btn{width:100%;}
+.finder-note{font-size:12.5px;color:var(--slate-soft);margin-top:10px;line-height:1.45;}
+
+.car-illustration{width:100%;height:auto;}
+
+/* ===================================================================
+   HOW IT WORKS
+   =================================================================== */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+.step{
+  background:var(--plate);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:24px;
+}
+.step .num{
+  font-family:var(--mono);font-weight:800;font-size:13px;color:#fff;
+  background:var(--asphalt);width:30px;height:30px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;margin-bottom:14px;
+}
+.step h3{font-size:17px;margin-bottom:8px;}
+.step p{color:var(--slate);font-size:14.5px;line-height:1.55;}
+
+/* ===================================================================
+   FLEET GRID / CARDS
+   =================================================================== */
+.fleet-toolbar{
+  display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;
+  margin-bottom:24px;
+}
+.fleet-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;
+}
+.car-card{
+  background:var(--plate);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:18px;display:flex;flex-direction:column;gap:12px;
+  transition:box-shadow .18s ease, transform .18s ease;
+}
+.car-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px);}
+.car-card.is-active{border-color:var(--asphalt);box-shadow:var(--shadow-lg);}
+.car-card__stage{
+  background:linear-gradient(180deg,#EDEFE8,#E2E5DC);
+  border-radius:var(--radius);padding:14px 8px 4px;
+}
+.car-card__top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.car-card__name{font-size:18px;font-weight:800;color:var(--asphalt);}
+.car-card__tagline{font-size:13px;color:var(--slate);margin-top:2px;}
+.car-card__specs{
+  display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--slate);
+  font-family:var(--mono);
+}
+.car-card__specs span{
+  background:var(--chalk);border:1px solid var(--border);border-radius:6px;padding:3px 8px;
+}
+.car-card__price{font-family:var(--mono);font-weight:800;font-size:20px;color:var(--asphalt);}
+.car-card__price small{font-family:var(--body);font-weight:600;font-size:12px;color:var(--slate-soft);}
+.avail-tag{
+  display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;
+  padding:4px 10px;border-radius:999px;
+}
+.avail-tag.is-free{background:var(--green-soft);color:var(--green);}
+.avail-tag.is-busy{background:var(--red-soft);color:var(--red);}
+.avail-tag .dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
+
+/* ===================================================================
+   BOOKING PANEL (calendar + form)
+   =================================================================== */
+.panel{
+  background:var(--plate);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:28px;margin-top:28px;box-shadow:var(--shadow);
+  scroll-margin-top:90px;
+}
+.panel-head{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;
+  margin-bottom:18px;
+}
+.panel-head h3{font-size:21px;color:var(--asphalt);}
+.panel-head p{color:var(--slate);font-size:14px;margin-top:4px;}
+
+.cal{max-width:380px;}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.cal-nav .month-label{font-weight:800;font-family:var(--display);text-transform:uppercase;letter-spacing:.03em;font-size:15px;}
+.cal-nav button{
+  border:1.5px solid var(--border);background:#fff;border-radius:8px;width:32px;height:32px;
+  font-size:16px;font-weight:700;color:var(--asphalt);
+}
+.cal-nav button:hover{border-color:var(--asphalt);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-dow{
+  text-align:center;font-size:11px;font-weight:700;color:var(--slate-soft);
+  font-family:var(--mono);padding-bottom:4px;
+}
+.day{
+  aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;
+  border-radius:8px;font-family:var(--mono);font-size:13px;font-weight:600;
+  border:1px solid transparent;background:transparent;color:var(--ink);
+}
+.day--blank{visibility:hidden;}
+.day--past{color:#C7CBC1;cursor:default;}
+.day--available{background:#fff;border-color:var(--border);}
+.day--available:hover{border-color:var(--amber);}
+.day--booked{background:var(--red-soft);color:var(--red);text-decoration:line-through;cursor:not-allowed;}
+.day--in-range{background:var(--amber-soft);border-color:var(--amber-soft);}
+.day--range-edge{background:var(--amber);color:#fff;font-weight:800;}
+.cal-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--slate);}
+.cal-legend span{display:inline-flex;align-items:center;gap:6px;}
+.legend-swatch{width:11px;height:11px;border-radius:3px;display:inline-block;}
+
+.selection-summary{
+  margin-top:16px;padding:14px 16px;background:var(--chalk);border-radius:var(--radius);
+  font-size:14.5px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
+}
+.selection-summary strong{font-family:var(--mono);font-size:17px;color:var(--asphalt);}
+
+.book-form{margin-top:22px;border-top:1px dashed var(--border);padding-top:22px;}
+.book-form h4{font-size:15px;margin-bottom:14px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-grid .field--full{grid-column:1/-1;}
+.form-msg{font-size:13.5px;margin-top:10px;}
+.form-msg.is-error{color:var(--red);}
+.form-msg.is-ok{color:var(--green);}
+
+.confirm-card{
+  text-align:center;padding:30px 20px;
+}
+.confirm-card .plate{margin:14px auto 18px;}
+.confirm-card h3{font-size:22px;margin-bottom:6px;}
+.confirm-card p{color:var(--slate);font-size:14.5px;max-width:440px;margin:0 auto 6px;}
+
+/* ===================================================================
+   TRUST STRIP
+   =================================================================== */
+.trust-strip{background:var(--asphalt-soft);}
+.trust-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;color:#fff;}
+.trust-grid .item h4{font-size:15.5px;margin-bottom:6px;}
+.trust-grid .item p{font-size:13.5px;color:#C8CDC8;line-height:1.5;}
+
+/* ===================================================================
+   GENERIC PAGE HEADERS
+   =================================================================== */
+.page-hero{padding:48px 0 12px;}
+.page-hero .eyebrow{margin-bottom:6px;display:block;}
+.page-hero h1{
+  font-family:var(--display);font-weight:800;text-transform:uppercase;
+  font-size:clamp(28px,4.2vw,42px);color:var(--asphalt);margin-bottom:8px;
+}
+.page-hero p{color:var(--slate);font-size:16px;max-width:560px;}
+
+/* ===================================================================
+   MY BOOKING / CONTACT / ADMIN
+   =================================================================== */
+.lookup-card,.contact-grid,.admin-banner,.admin-table-wrap{
+  background:var(--plate);border:1px solid var(--border);border-radius:var(--radius-lg);
+}
+.lookup-card{padding:28px;max-width:560px;}
+.lookup-result{margin-top:22px;padding-top:20px;border-top:1px dashed var(--border);}
+.empty-state{
+  margin-top:18px;padding:16px;background:var(--red-soft);color:var(--red);
+  border-radius:var(--radius);font-size:14px;
+}
+.booking-detail-row{display:flex;justify-content:space-between;padding:7px 0;font-size:14.5px;border-bottom:1px solid var(--border);}
+.booking-detail-row:last-child{border-bottom:none;}
+.booking-detail-row span:first-child{color:var(--slate);}
+.booking-detail-row span:last-child{font-weight:700;text-align:right;}
+
+.contact-grid{padding:28px;display:grid;grid-template-columns:1fr 1.2fr;gap:32px;}
+.contact-info h3{font-size:17px;margin-bottom:14px;}
+.contact-info .row{display:flex;gap:10px;margin-bottom:10px;font-size:14.5px;}
+.contact-info .row b{color:var(--slate);min-width:70px;display:inline-block;font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;font-family:var(--mono);}
+.contact-info .terms-note{
+  margin-top:18px;padding:14px;background:var(--chalk);border-radius:var(--radius);
+  font-size:13px;color:var(--slate);line-height:1.55;
+}
+
+.admin-banner{
+  padding:16px 20px;margin-bottom:24px;border-color:var(--amber);background:var(--amber-soft);
+  font-size:14px;color:#7A3E10;
+}
+.admin-section{margin-bottom:36px;}
+.admin-section h3{font-size:18px;margin-bottom:12px;}
+.admin-table-wrap{overflow-x:auto;}
+table.admin-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:680px;}
+table.admin-table th{
+  text-align:left;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;
+  color:var(--slate-soft);padding:12px 14px;border-bottom:2px solid var(--border);white-space:nowrap;
+}
+table.admin-table td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top;}
+table.admin-table tr:last-child td{border-bottom:none;}
+.stat-strip{display:flex;gap:14px;margin-bottom:26px;flex-wrap:wrap;}
+.stat{background:var(--plate);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;min-width:140px;}
+.stat .n{font-family:var(--mono);font-size:24px;font-weight:800;color:var(--asphalt);}
+.stat .l{font-size:12px;color:var(--slate);}
+
+/* ===================================================================
+   FOOTER
+   =================================================================== */
+.site-footer{background:var(--asphalt);color:#C8CDC8;padding:44px 0 26px;margin-top:40px;}
+.footer-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:32px;margin-bottom:28px;}
+.footer-grid h5{color:#fff;font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;font-family:var(--mono);}
+.footer-grid a{color:#C8CDC8;text-decoration:none;display:block;margin-bottom:8px;font-size:14px;}
+.footer-grid a:hover{color:#fff;}
+.footer-bottom{
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  border-top:1px solid rgba(255,255,255,.12);padding-top:18px;font-size:12.5px;color:#8C968F;
+}
+
+@media (max-width:820px){
+  .hero-grid{grid-template-columns:1fr;}
+  .steps{grid-template-columns:1fr;}
+  .trust-grid{grid-template-columns:1fr;}
+  .contact-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr;}
+  .form-grid{grid-template-columns:1fr;}
+  .finder-row{grid-template-columns:1fr;}
+}
+.hidden{display:none !important;}
+</style>
+</head>
+<body>
+
+<div id="demoBanner" class="demo-banner hidden">
+  Preview mode — bookings here aren't connected to permanent storage in this context, so they'll reset. <a href="#contact">Why?</a>
+</div>
+
+<header class="site-header">
+  <nav class="nav">
+    <a href="#home" class="brand">ASHAAZ <span>CAR RENTAL</span></a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><span></span></button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home" data-page="home">Home</a></li>
+      <li><a href="#fleet" data-page="fleet">Fleet</a></li>
+      <li><a href="#my-booking" data-page="my-booking">My booking</a></li>
+      <li><a href="#contact" data-page="contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="app">
+
+  <!-- ============================== HOME ============================== -->
+  <section id="page-home" class="page">
+    <div class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">VICTORIA · ONE YARD · 4 CARS</span>
+          <h1>Pick a date.<br>See what's free.<br>Book it.</h1>
+          <p class="lead">Ashaaz Car Rental runs four cars from one yard in [Suburb], VIC. Check the calendar, lock in your dates, and sort the rest when you collect the keys.</p>
+          <div class="hero-plate-badge">
+            <div class="plate plate--sm"><span class="plate__code">VIC ONLY</span><span class="plate__state">No interstate trips</span></div>
+          </div>
+          <div class="btn-row">
+            <a href="#fleet" class="btn btn--primary">See the fleet →</a>
+          </div>
+        </div>
+        <div class="finder">
+          <h3>Find a free car</h3>
+          <div class="finder-row">
+            <div class="field">
+              <label for="homeStart">Pick-up date</label>
+              <input type="date" id="homeStart">
+            </div>
+            <div class="field">
+              <label for="homeEnd">Return date</label>
+              <input type="date" id="homeEnd">
+            </div>
+          </div>
+          <button class="btn btn--dark" id="homeFindBtn" style="width:100%">Check the fleet →</button>
+          <p class="finder-note" id="homeFinderNote">We'll show you which of our 4 cars are free for those dates. Nothing's charged yet.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">How it works</span>
+          <h2>Three steps, no call centre</h2>
+          <p>It's a small operation, so the process stays short.</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="num">1</div>
+            <h3>Check the calendar</h3>
+            <p>Pick your dates and see exactly which car is free, right down to the day — not a vague "subject to availability."</p>
+          </div>
+          <div class="step">
+            <div class="num">2</div>
+            <h3>Reserve it</h3>
+            <p>Add your details and we hold that car for your dates. You'll get a reference code to bring with you.</p>
+          </div>
+          <div class="step">
+            <div class="num">3</div>
+            <h3>Collect the keys</h3>
+            <p>Bring a licence you've held 12+ months, sign the agreement, and you're off — within Victoria.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section section--tight">
+      <div class="wrap">
+        <div class="fleet-toolbar">
+          <div class="section-head" style="margin-bottom:0;">
+            <span class="eyebrow">The fleet</span>
+            <h2>What's in the yard</h2>
+          </div>
+          <a href="#fleet" class="btn btn--ghost btn--sm">See full fleet & book →</a>
+        </div>
+        <div class="fleet-grid" id="homeFleetTeaser"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== TRUST STRIP (home only) ============================== -->
+  <div class="trust-strip" id="homeTrustStrip">
+    <div class="wrap section--tight">
+      <div class="trust-grid">
+        <div class="item">
+          <h4>Comprehensively insured fleet</h4>
+          <p>Every car is covered. Your liability if something goes wrong is the excess on your agreement — not the car's full value.</p>
+        </div>
+        <div class="item">
+          <h4>One yard, one phone number</h4>
+          <p>No call centre, no other branches to be transferred between. Whoever answers actually knows the cars.</p>
+        </div>
+        <div class="item">
+          <h4>Terms you can read in one sitting</h4>
+          <p>The full agreement is provided before you sign — not buried in a 40-page PDF you skip past.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== FLEET ============================== -->
+  <section id="page-fleet" class="page hidden">
+    <div class="page-hero wrap">
+      <span class="eyebrow">The fleet</span>
+      <h1>Four cars, one yard</h1>
+      <p>Pick your dates on any card to see if it's free. Specs below are placeholders — swap them for your real fleet when ready.</p>
+    </div>
+    <div class="wrap section--tight">
+      <div class="finder" style="max-width:520px;margin-bottom:30px;">
+        <h3>Your dates</h3>
+        <div class="finder-row">
+          <div class="field">
+            <label for="fleetStart">Pick-up date</label>
+            <input type="date" id="fleetStart">
+          </div>
+          <div class="field">
+            <label for="fleetEnd">Return date</label>
+            <input type="date" id="fleetEnd">
+          </div>
+        </div>
+        <button class="btn btn--dark" id="fleetApplyDates" style="width:100%">Check these dates against the fleet</button>
+      </div>
+
+      <div class="fleet-grid" id="fleetGrid"></div>
+
+      <div id="bookingPanelMount"></div>
+    </div>
+  </section>
+
+  <!-- ============================== MY BOOKING ============================== -->
+  <section id="page-my-booking" class="page hidden">
+    <div class="page-hero wrap">
+      <span class="eyebrow">Already booked?</span>
+      <h1>Find your booking</h1>
+      <p>Enter your reference code and the email you booked with.</p>
+    </div>
+    <div class="wrap section--tight">
+      <div class="lookup-card">
+        <div class="form-grid">
+          <div class="field">
+            <label for="lookupRef">Reference code</label>
+            <input type="text" id="lookupRef" placeholder="ASH-XXXXX">
+          </div>
+          <div class="field">
+            <label for="lookupEmail">Email used to book</label>
+            <input type="email" id="lookupEmail" placeholder="you@example.com">
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:14px;">
+          <button class="btn btn--primary" id="lookupBtn">Find booking</button>
+        </div>
+        <div id="lookupResult"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== CONTACT ============================== -->
+  <section id="page-contact" class="page hidden">
+    <div class="page-hero wrap">
+      <span class="eyebrow">Get in touch</span>
+      <h1>One yard, one team</h1>
+      <p>Call, email, or send a message below — it goes to the same place either way.</p>
+    </div>
+    <div class="wrap section--tight">
+      <div class="contact-grid">
+        <div class="contact-info">
+          <h3>Reach us directly</h3>
+          <div class="row"><b>Phone</b><span>[Insert phone number]</span></div>
+          <div class="row"><b>Email</b><span>[Insert email address]</span></div>
+          <div class="row"><b>Yard</b><span>[Insert address], Victoria</span></div>
+          <div class="row"><b>Hours</b><span>[Insert opening hours]</span></div>
+          <div class="terms-note">
+            Quick version of the rules: Victoria only, no interstate travel; you need a licence you've held for 12+ months; a security bond and our insurance excess apply per the Rental Agreement Schedule you sign at pick-up. The full Terms &amp; Conditions are provided before you sign — this is just the short version.
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size:17px;margin-bottom:14px;">Send a message</h3>
+          <form id="contactForm">
+            <div class="form-grid">
+              <div class="field"><label for="cName">Name</label><input type="text" id="cName" required></div>
+              <div class="field"><label for="cEmail">Email</label><input type="email" id="cEmail" required></div>
+              <div class="field field--full"><label for="cMsg">Message</label><textarea id="cMsg" rows="4" required></textarea></div>
+            </div>
+            <div class="btn-row" style="margin-top:14px;">
+              <button type="submit" class="btn btn--primary">Send message</button>
+            </div>
+            <p class="form-msg" id="contactMsg"></p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== ADMIN ============================== -->
+  <section id="page-admin" class="page hidden">
+    <div class="page-hero wrap">
+      <span class="eyebrow">Business use</span>
+      <h1>Admin</h1>
+      <p>Bookings and messages submitted through this site.</p>
+    </div>
+    <div class="wrap section--tight">
+      <div class="admin-banner">
+        <strong>Heads up:</strong> this page has no password. Anyone with the link can see every booking and message below — that's a limit of this prototype, not a setting you can turn on. See the note at the bottom of this page before relying on it for real customers.
+      </div>
+
+      <div class="stat-strip" id="adminStats"></div>
+
+      <div class="admin-section">
+        <h3>Bookings</h3>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="adminBookingsTable">
+            <thead><tr><th>Ref</th><th>Car</th><th>Dates</th><th>Nights</th><th>Total</th><th>Renter</th><th>Phone</th><th>Email</th><th>Booked</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="admin-section">
+        <h3>Messages</h3>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="adminMessagesTable">
+            <thead><tr><th>Name</th><th>Email</th><th>Message</th><th>Sent</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="terms-note" style="background:#fff;border:1px solid var(--border);">
+        <strong>About this page, plainly:</strong> this whole site runs in your browser with no real server. Bookings and messages are kept in Claude's artifact storage, which works while you're using this inside Claude, but it isn't a substitute for a real database, isn't encrypted against anyone who has the link, and can't send you an email or text when someone books. Treat this as a working prototype of the booking flow. Before you put it in front of real customers, it'll need: real hosting, an actual backend/database, and a notification step (email/SMS) so you find out about a booking without manually checking this page.
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h5>Ashaaz Car Rental</h5>
+        <p style="color:#9CA59E;font-size:14px;line-height:1.6;max-width:280px;">Four cars, one yard, Victoria only. [Insert one-line description of your business.]</p>
+      </div>
+      <div>
+        <h5>Site</h5>
+        <a href="#home">Home</a>
+        <a href="#fleet">Fleet</a>
+        <a href="#my-booking">My booking</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div>
+        <h5>Business</h5>
+        <a href="#admin">Business admin →</a>
+        <span style="display:block;color:#9CA59E;font-size:13px;margin-top:10px;">Full Terms &amp; Conditions provided at pick-up.</span>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="footerYear"></span> Ashaaz Car Rental. ABN [insert ABN].</span>
+      <span>[Insert address], Victoria, Australia</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ===================================================================
+   DATA — placeholder fleet. Swap in your real cars/photos when ready.
+   =================================================================== */
+const CARS = [
+  { id:'car-1', name:'Compact Sedan',  tagline:'Easy to park, easy on fuel', seats:5, bags:2, trans:'Automatic', fuel:'Petrol', rate:65, plate:'1AS·001', color:'#5B6770', kind:'low'  },
+  { id:'car-2', name:'Mid-size Hatch', tagline:'A bit more boot for the same footprint', seats:5, bags:3, trans:'Automatic', fuel:'Petrol', rate:69, plate:'1AS·002', color:'#7A4B3A', kind:'low'  },
+  { id:'car-3', name:'Family Wagon',   tagline:'Room for the whole crew and the gear', seats:7, bags:4, trans:'Automatic', fuel:'Diesel', rate:89, plate:'1AS·003', color:'#3E5C76', kind:'tall' },
+  { id:'car-4', name:'Light SUV',      tagline:'A higher seat for a bit more visibility', seats:5, bags:3, trans:'Automatic', fuel:'Petrol', rate:85, plate:'1AS·004', color:'#4F4A3D', kind:'tall' },
+];
+
+/* ===================================================================
+   STORAGE LAYER — uses window.storage when available (inside Claude),
+   falls back to an in-memory array so the demo still works elsewhere.
+   =================================================================== */
+const hasStorage = !!(window.storage && typeof window.storage.get === 'function');
+let memBookings = [];
+let memMessages = [];
+
+async function loadList(key, mem){
+  if(!hasStorage) return mem.slice();
+  try{
+    const res = await window.storage.get(key, true);
+    if(!res || res.value == null) return [];
+    return JSON.parse(res.value);
+  }catch(e){ return []; }
+}
+async function saveList(key, value){
+  if(!hasStorage){
+    if(key === 'ashaaz_bookings') memBookings = value.slice();
+    if(key === 'ashaaz_messages') memMessages = value.slice();
+    return true;
+  }
+  try{
+    await window.storage.set(key, JSON.stringify(value), true);
+    return true;
+  }catch(e){ console.error('Storage error', e); return false; }
+}
+const loadBookings = () => loadList('ashaaz_bookings', memBookings);
+const saveBookings = (v) => saveList('ashaaz_bookings', v);
+const loadMessages  = () => loadList('ashaaz_messages', memMessages);
+const saveMessages  = (v) => saveList('ashaaz_messages', v);
+
+/* ===================================================================
+   DATE HELPERS — always local-time, never toISOString (avoids the
+   timezone-shift bug where UTC slicing rolls back a day in AU time).
+   =================================================================== */
+function toISO(d){
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), da=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${da}`;
+}
+function fromISO(s){
+  const [y,m,d] = s.split('-').map(Number);
+  return new Date(y, m-1, d);
+}
+function addDays(d,n){ const r=new Date(d); r.setDate(r.getDate()+n); return r; }
+function startOfDay(d){ const r=new Date(d); r.setHours(0,0,0,0); return r; }
+function today(){ return startOfDay(new Date()); }
+function fmtNice(d){ return d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}); }
+function nightsBetween(s,e){ return Math.round((e-s)/86400000); }
+function rangesOverlap(s1,e1,s2,e2){ return s1 < e2 && s2 < e1; }
+
+function refCodeExists(code, bookings){ return bookings.some(b=>b.ref===code); }
+function generateRef(bookings){
+  const chars = 'ACDEFGHJKLMNPQRTUVWXY346789';
+  let code;
+  do{
+    code = 'ASH-' + Array.from({length:5},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+  }while(refCodeExists(code, bookings));
+  return code;
+}
+
+/* ===================================================================
+   CAR ILLUSTRATION (placeholder SVG art — no real photos needed)
+   =================================================================== */
+function carSVG(car){
+  const tall = car.kind === 'tall';
+  const cabinTop = tall ? 16 : 27;
+  const c = car.color;
+  const rails = tall ? `<rect x="92" y="${cabinTop-3}" width="56" height="3" rx="1.5" fill="${c}" opacity=".55"/>` : '';
+  return `
+  <svg class="car-illustration" viewBox="0 0 240 110" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${car.name} illustration">
+    <ellipse cx="120" cy="97" rx="98" ry="7" fill="rgba(31,36,34,.10)"/>
+    ${rails}
+    <path d="M70,57 L84,${cabinTop} Q96,${cabinTop-7} 110,${cabinTop-7} L150,${cabinTop-7} Q164,${cabinTop-7} 174,${cabinTop} L188,57 Z" fill="${c}"/>
+    <rect x="18" y="55" width="204" height="30" rx="15" fill="${c}"/>
+    <path d="M89,53 L99,${cabinTop+5} L161,${cabinTop+5} L171,53 Z" fill="#E9F0F3" opacity=".92"/>
+    <line x1="130" y1="${cabinTop+5}" x2="130" y2="53" stroke="${c}" stroke-width="2"/>
+    <rect x="206" y="63" width="9" height="6" rx="2" fill="#FFE9BD"/>
+    <rect x="25" y="63" width="9" height="6" rx="2" fill="#FFD3CB"/>
+    <circle cx="64" cy="86" r="15" fill="#1F2422"/><circle cx="64" cy="86" r="6.5" fill="#9aa3a0"/>
+    <circle cx="176" cy="86" r="15" fill="#1F2422"/><circle cx="176" cy="86" r="6.5" fill="#9aa3a0"/>
+  </svg>`;
+}
+
+/* ===================================================================
+   ROUTER
+   =================================================================== */
+const PAGES = ['home','fleet','my-booking','contact','admin'];
+function currentPage(){
+  const h = location.hash.replace('#','').split(':')[0];
+  return PAGES.includes(h) ? h : 'home';
+}
+function showPage(page){
+  PAGES.forEach(p=>{
+    document.getElementById('page-'+p).classList.toggle('hidden', p!==page);
+  });
+  document.getElementById('homeTrustStrip').classList.toggle('hidden', page!=='home');
+  document.querySelectorAll('.nav-links a').forEach(a=>{
+    a.classList.toggle('is-active', a.dataset.page===page);
+  });
+  document.getElementById('navLinks').classList.remove('is-open');
+  window.scrollTo({top:0,behavior:'instant' in window ? 'instant':'auto'});
+}
+window.addEventListener('hashchange', route);
+function route(){
+  const page = currentPage();
+  showPage(page);
+  if(page==='fleet') handleFleetHashParams();
+  if(page==='admin') renderAdmin();
+}
+
+document.getElementById('navToggle').addEventListener('click', ()=>{
+  const nav = document.getElementById('navLinks');
+  const open = nav.classList.toggle('is-open');
+  document.getElementById('navToggle').setAttribute('aria-expanded', open);
+});
+
+/* ===================================================================
+   HOME — finder + fleet teaser
+   =================================================================== */
+function renderHomeTeaser(){
+  const mount = document.getElementById('homeFleetTeaser');
+  mount.innerHTML = CARS.map(car=>`
+    <div class="car-card">
+      <div class="car-card__stage">${carSVG(car)}</div>
+      <div class="car-card__top">
+        <div><div class="car-card__name">${car.name}</div><div class="car-card__tagline">${car.tagline}</div></div>
+      </div>
+      <div class="car-card__price">$${car.rate}<small>/day</small></div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('homeFindBtn').addEventListener('click', ()=>{
+  const s = document.getElementById('homeStart').value;
+  const e = document.getElementById('homeEnd').value;
+  const note = document.getElementById('homeFinderNote');
+  if(!s || !e){ note.textContent = 'Pick both a pick-up and return date first.'; note.style.color='var(--red)'; return; }
+  if(fromISO(e) <= fromISO(s)){ note.textContent = 'Return date needs to be after the pick-up date.'; note.style.color='var(--red)'; return; }
+  location.hash = `fleet:${s}:${e}`;
+});
+
+/* ===================================================================
+   FLEET PAGE
+   =================================================================== */
+let fleetDates = { start:null, end:null };
+let calState = { carId:null, month:null, start:null, end:null };
+
+function handleFleetHashParams(){
+  const parts = location.hash.replace('#','').split(':');
+  if(parts[1] && parts[2]){
+    fleetDates = { start:parts[1], end:parts[2] };
+    document.getElementById('fleetStart').value = parts[1];
+    document.getElementById('fleetEnd').value = parts[2];
+  }
+  renderFleetGrid();
+}
+
+document.getElementById('fleetApplyDates').addEventListener('click', ()=>{
+  const s = document.getElementById('fleetStart').value;
+  const e = document.getElementById('fleetEnd').value;
+  if(s && e && fromISO(e) > fromISO(s)){
+    fleetDates = {start:s,end:e};
+  } else {
+    fleetDates = {start:null,end:null};
+  }
+  renderFleetGrid();
+});
+
+async function carAvailability(carId, startISO, endISO, bookings){
+  if(!startISO || !endISO) return null;
+  const s = fromISO(startISO), e = fromISO(endISO);
+  const conflict = bookings.some(b => b.carId===carId && rangesOverlap(s,e, fromISO(b.start), fromISO(b.end)));
+  return !conflict;
+}
+
+async function renderFleetGrid(){
+  const grid = document.getElementById('fleetGrid');
+  const bookings = await loadBookings();
+  const cards = await Promise.all(CARS.map(async car=>{
+    let tag = '';
+    if(fleetDates.start && fleetDates.end){
+      const free = await carAvailability(car.id, fleetDates.start, fleetDates.end, bookings);
+      tag = free
+        ? `<span class="avail-tag is-free"><span class="dot"></span>Free for your dates</span>`
+        : `<span class="avail-tag is-busy"><span class="dot"></span>Booked over part of your dates</span>`;
+    }
+    return `
+    <div class="car-card${calState.carId===car.id?' is-active':''}" data-car="${car.id}">
+      <div class="car-card__stage">${carSVG(car)}</div>
+      <div class="car-card__top">
+        <div><div class="car-card__name">${car.name}</div><div class="car-card__tagline">${car.tagline}</div></div>
+        <div class="plate plate--sm"><span class="plate__code">${car.plate}</span><span class="plate__state">VIC</span></div>
+      </div>
+      <div class="car-card__specs">
+        <span>${car.seats} seats</span><span>${car.bags} bags</span><span>${car.trans}</span><span>${car.fuel}</span>
+      </div>
+      ${tag}
+      <div class="car-card__price">$${car.rate}<small>/day</small></div>
+      <button class="btn btn--dark btn--sm car-book-btn" data-car="${car.id}">Check calendar &amp; book →</button>
+    </div>`;
+  }));
+  grid.innerHTML = cards.join('');
+  grid.querySelectorAll('.car-book-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=> openBookingPanel(btn.dataset.car));
+  });
+}
+
+function openBookingPanel(carId){
+  calState.carId = carId;
+  calState.start = fleetDates.start ? fromISO(fleetDates.start) : null;
+  calState.end   = fleetDates.end ? fromISO(fleetDates.end) : null;
+  const anchorMonth = calState.start || today();
+  calState.month = new Date(anchorMonth.getFullYear(), anchorMonth.getMonth(), 1);
+  renderFleetGrid();
+  renderBookingPanel();
+  document.getElementById('bookingPanelMount').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+async function renderBookingPanel(){
+  const mount = document.getElementById('bookingPanelMount');
+  if(!calState.carId){ mount.innerHTML=''; return; }
+  const car = CARS.find(c=>c.id===calState.carId);
+  const bookings = await loadBookings();
+
+  mount.innerHTML = `
+    <div class="panel" id="bookingPanel">
+      <div class="panel-head">
+        <div>
+          <h3>${car.name} — availability</h3>
+          <p>$${car.rate}/day · ${car.seats} seats · ${car.trans} · ${car.fuel}</p>
+        </div>
+        <div class="plate"><span class="plate__code">${car.plate}</span><span class="plate__state">Victoria</span></div>
+      </div>
+      <div class="cal" id="calMount"></div>
+      <div class="selection-summary" id="selSummary"></div>
+      <div class="book-form" id="bookFormMount"></div>
+    </div>
+  `;
+  renderCalendar(bookings, car);
+  renderSelectionSummary(car);
+  renderBookForm(car);
+}
+
+function monthMatrix(monthDate){
+  const first = new Date(monthDate.getFullYear(), monthDate.getMonth(), 1);
+  const startWeekday = (first.getDay()+6)%7; // Monday=0
+  const daysInMonth = new Date(monthDate.getFullYear(), monthDate.getMonth()+1, 0).getDate();
+  const cells = [];
+  for(let i=0;i<startWeekday;i++) cells.push(null);
+  for(let d=1;d<=daysInMonth;d++) cells.push(new Date(monthDate.getFullYear(), monthDate.getMonth(), d));
+  return cells;
+}
+
+function dayStatus(date, car, bookings){
+  const t = today();
+  if(date < t) return 'past';
+  const booked = bookings.some(b => b.carId===car.id && date >= fromISO(b.start) && date < fromISO(b.end));
+  if(booked) return 'booked';
+  return 'available';
+}
+
+function renderCalendar(bookings, car){
+  const mount = document.getElementById('calMount');
+  const cells = monthMatrix(calState.month);
+  const dows = ['Mo','Tu','We','Th','Fr','Sa','Su'];
+  const label = calState.month.toLocaleDateString('en-AU',{month:'long',year:'numeric'});
+
+  const cellHtml = cells.map(date=>{
+    if(!date) return `<div class="day day--blank"></div>`;
+    const status = dayStatus(date, car, bookings);
+    let cls = `day--${status}`;
+    if(status==='available' && calState.start && calState.end){
+      if(date.getTime()===calState.start.getTime() || date.getTime()===calState.end.getTime()) cls += ' day--range-edge';
+      else if(date > calState.start && date < calState.end) cls += ' day--in-range';
+    } else if(status==='available' && calState.start && !calState.end && date.getTime()===calState.start.getTime()){
+      cls += ' day--range-edge';
+    }
+    const disabled = status!=='available' ? 'disabled' : '';
+    return `<button type="button" class="day ${cls}" data-date="${toISO(date)}" ${disabled}>${date.getDate()}</button>`;
+  }).join('');
+
+  mount.innerHTML = `
+    <div class="cal-nav">
+      <button type="button" id="calPrev" aria-label="Previous month">‹</button>
+      <span class="month-label">${label}</span>
+      <button type="button" id="calNext" aria-label="Next month">›</button>
+    </div>
+    <div class="cal-grid">
+      ${dows.map(d=>`<div class="cal-dow">${d}</div>`).join('')}
+      ${cellHtml}
+    </div>
+    <div class="cal-legend">
+      <span><i class="legend-swatch" style="background:#fff;border:1px solid var(--border)"></i>Available</span>
+      <span><i class="legend-swatch" style="background:var(--amber)"></i>Selected</span>
+      <span><i class="legend-swatch" style="background:var(--red-soft)"></i>Booked</span>
+    </div>
+  `;
+  document.getElementById('calPrev').addEventListener('click', ()=>{
+    calState.month = new Date(calState.month.getFullYear(), calState.month.getMonth()-1, 1);
+    renderBookingPanel();
+  });
+  document.getElementById('calNext').addEventListener('click', ()=>{
+    calState.month = new Date(calState.month.getFullYear(), calState.month.getMonth()+1, 1);
+    renderBookingPanel();
+  });
+  mount.querySelectorAll('.day:not(.day--blank):not([disabled])').forEach(btn=>{
+    btn.addEventListener('click', ()=> handleDayClick(fromISO(btn.dataset.date), car, bookings));
+  });
+}
+
+function handleDayClick(date, car, bookings){
+  if(!calState.start || (calState.start && calState.end)){
+    calState.start = date; calState.end = null;
+  } else if(calState.start && !calState.end){
+    if(date <= calState.start){
+      calState.start = date;
+    } else {
+      const conflict = bookings.some(b => b.carId===car.id && rangesOverlap(calState.start, date, fromISO(b.start), fromISO(b.end)));
+      if(conflict){
+        calState.start = date; calState.end = null;
+      } else {
+        calState.end = date;
+      }
+    }
+  }
+  renderBookingPanel();
+}
+
+function renderSelectionSummary(car){
+  const el = document.getElementById('selSummary');
+  if(!calState.start || !calState.end){
+    el.innerHTML = `<span>Pick a start date, then an end date on the calendar.</span>`;
+    return;
+  }
+  const nights = nightsBetween(calState.start, calState.end);
+  const total = nights * car.rate;
+  el.innerHTML = `
+    <span>${fmtNice(calState.start)} → ${fmtNice(calState.end)} · ${nights} night${nights===1?'':'s'}</span>
+    <strong>$${total}</strong>
+  `;
+}
+
+function renderBookForm(car){
+  const mount = document.getElementById('bookFormMount');
+  const ready = calState.start && calState.end;
+  if(!ready){ mount.innerHTML = ''; return; }
+  mount.innerHTML = `
+    <h4>Reserve these dates</h4>
+    <div class="form-grid">
+      <div class="field"><label for="bkName">Full name</label><input type="text" id="bkName"></div>
+      <div class="field"><label for="bkPhone">Phone</label><input type="tel" id="bkPhone"></div>
+      <div class="field field--full"><label for="bkEmail">Email</label><input type="email" id="bkEmail"></div>
+      <div class="field field--full"><label for="bkNotes">Anything we should know? (optional)</label><textarea id="bkNotes" rows="2"></textarea></div>
+    </div>
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn btn--primary" id="confirmBookBtn">Reserve ${car.name}</button>
+    </div>
+    <p class="form-msg" id="bookFormMsg"></p>
+  `;
+  document.getElementById('confirmBookBtn').addEventListener('click', ()=> submitBooking(car));
+}
+
+async function submitBooking(car){
+  const name = document.getElementById('bkName').value.trim();
+  const phone = document.getElementById('bkPhone').value.trim();
+  const email = document.getElementById('bkEmail').value.trim();
+  const notes = document.getElementById('bkNotes').value.trim();
+  const msgEl = document.getElementById('bookFormMsg');
+
+  if(!name || !phone || !email){
+    msgEl.textContent = 'Fill in your name, phone and email to reserve.';
+    msgEl.className = 'form-msg is-error';
+    return;
+  }
+  if(!/^\S+@\S+\.\S+$/.test(email)){
+    msgEl.textContent = 'That email address doesn\u2019t look right.';
+    msgEl.className = 'form-msg is-error';
+    return;
+  }
+
+  const bookings = await loadBookings();
+  const conflict = bookings.some(b => b.carId===car.id && rangesOverlap(calState.start, calState.end, fromISO(b.start), fromISO(b.end)));
+  if(conflict){
+    msgEl.textContent = 'Someone just booked over part of this range. Pick another set of dates.';
+    msgEl.className = 'form-msg is-error';
+    renderBookingPanel();
+    return;
+  }
+
+  const ref = generateRef(bookings);
+  const booking = {
+    ref, carId:car.id, carName:car.name,
+    start: toISO(calState.start), end: toISO(calState.end),
+    name, phone, email, notes,
+    rate: car.rate, nights: nightsBetween(calState.start, calState.end),
+    total: car.rate * nightsBetween(calState.start, calState.end),
+    createdAt: new Date().toISOString(),
+  };
+  bookings.push(booking);
+  await saveBookings(bookings);
+  renderConfirmation(booking);
+}
+
+function renderConfirmation(b){
+  const mount = document.getElementById('bookingPanelMount');
+  mount.innerHTML = `
+    <div class="panel confirm-card">
+      <span class="eyebrow" style="color:var(--green)">Reserved</span>
+      <h3>You're booked.</h3>
+      <p>${b.carName} · ${fmtNice(fromISO(b.start))} → ${fmtNice(fromISO(b.end))} · ${b.nights} night${b.nights===1?'':'s'} · $${b.total} estimated</p>
+      <div class="plate plate--lg"><span class="plate__code">${b.ref}</span><span class="plate__state">Your reference</span></div>
+      <p>Bring your licence (held 12+ months) and this reference when you collect the car. We'll call ${b.phone} to confirm pick-up and the security bond.</p>
+      <div class="btn-row" style="justify-content:center;margin-top:18px;">
+        <a href="#fleet" class="btn btn--ghost btn--sm" id="confirmBackBtn">Make another booking</a>
+        <a href="#my-booking" class="btn btn--ghost btn--sm">Look it up later</a>
+      </div>
+    </div>
+  `;
+  calState = { carId:null, month:null, start:null, end:null };
+  document.getElementById('confirmBackBtn').addEventListener('click', renderFleetGrid);
+}
+
+/* ===================================================================
+   MY BOOKING — lookup
+   =================================================================== */
+document.getElementById('lookupBtn').addEventListener('click', async ()=>{
+  const ref = document.getElementById('lookupRef').value.trim().toUpperCase();
+  const email = document.getElementById('lookupEmail').value.trim().toLowerCase();
+  const result = document.getElementById('lookupResult');
+  if(!ref || !email){
+    result.innerHTML = `<div class="empty-state">Enter both a reference code and an email to search.</div>`;
+    return;
+  }
+  const bookings = await loadBookings();
+  const b = bookings.find(x => x.ref.toUpperCase()===ref && x.email.toLowerCase()===email);
+  if(!b){
+    result.innerHTML = `<div class="empty-state">Couldn\u2019t find a booking with that reference and email. Double-check both \u2014 the reference looks like ASH-XXXXX.</div>`;
+    return;
+  }
+  result.innerHTML = `
+    <div class="lookup-result">
+      <div class="plate plate--sm" style="margin-bottom:12px;"><span class="plate__code">${b.ref}</span><span class="plate__state">Confirmed</span></div>
+      <div class="booking-detail-row"><span>Car</span><span>${b.carName}</span></div>
+      <div class="booking-detail-row"><span>Dates</span><span>${fmtNice(fromISO(b.start))} → ${fmtNice(fromISO(b.end))}</span></div>
+      <div class="booking-detail-row"><span>Nights</span><span>${b.nights}</span></div>
+      <div class="booking-detail-row"><span>Estimated total</span><span>$${b.total}</span></div>
+      <div class="booking-detail-row"><span>Name</span><span>${b.name}</span></div>
+      <div class="booking-detail-row"><span>Phone</span><span>${b.phone}</span></div>
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn btn--danger btn--sm" id="cancelBookingBtn">Cancel this booking</button>
+      </div>
+      <p class="form-msg" id="cancelMsg"></p>
+    </div>
+  `;
+  document.getElementById('cancelBookingBtn').addEventListener('click', async ()=>{
+    if(!confirm(`Cancel booking ${b.ref}? This frees up those dates.`)) return;
+    const all = await loadBookings();
+    const next = all.filter(x=>x.ref!==b.ref);
+    await saveBookings(next);
+    document.getElementById('lookupResult').innerHTML = `<div class="empty-state" style="background:var(--green-soft);color:var(--green);">Booking ${b.ref} cancelled. Those dates are free again.</div>`;
+  });
+});
+
+/* ===================================================================
+   CONTACT FORM
+   =================================================================== */
+document.getElementById('contactForm').addEventListener('submit', async (ev)=>{
+  ev.preventDefault();
+  const name = document.getElementById('cName').value.trim();
+  const email = document.getElementById('cEmail').value.trim();
+  const message = document.getElementById('cMsg').value.trim();
+  const msgEl = document.getElementById('contactMsg');
+  if(!name || !email || !message){
+    msgEl.textContent = 'Fill in every field before sending.';
+    msgEl.className = 'form-msg is-error';
+    return;
+  }
+  const messages = await loadMessages();
+  messages.push({ name, email, message, createdAt: new Date().toISOString() });
+  await saveMessages(messages);
+  msgEl.textContent = 'Got it \u2014 we\u2019ll get back to you soon.';
+  msgEl.className = 'form-msg is-ok';
+  document.getElementById('contactForm').reset();
+});
+
+/* ===================================================================
+   ADMIN
+   =================================================================== */
+async function renderAdmin(){
+  const bookings = (await loadBookings()).slice().sort((a,b)=> fromISO(a.start) - fromISO(b.start));
+  const messages = (await loadMessages()).slice().sort((a,b)=> new Date(b.createdAt) - new Date(a.createdAt));
+  const upcoming = bookings.filter(b => fromISO(b.end) >= today());
+  const revenue = bookings.reduce((s,b)=>s+b.total,0);
+
+  document.getElementById('adminStats').innerHTML = `
+    <div class="stat"><div class="n">${bookings.length}</div><div class="l">Total bookings</div></div>
+    <div class="stat"><div class="n">${upcoming.length}</div><div class="l">Upcoming / current</div></div>
+    <div class="stat"><div class="n">$${revenue}</div><div class="l">Booked revenue (estimated)</div></div>
+    <div class="stat"><div class="n">${messages.length}</div><div class="l">Messages</div></div>
+  `;
+
+  const bTbody = document.querySelector('#adminBookingsTable tbody');
+  bTbody.innerHTML = bookings.length ? bookings.map(b=>`
+    <tr>
+      <td><span class="plate plate--sm"><span class="plate__code">${b.ref}</span></span></td>
+      <td>${b.carName}</td>
+      <td>${b.start} → ${b.end}</td>
+      <td>${b.nights}</td>
+      <td>$${b.total}</td>
+      <td>${b.name}</td>
+      <td>${b.phone}</td>
+      <td>${b.email}</td>
+      <td>${new Date(b.createdAt).toLocaleString('en-AU')}</td>
+      <td><button class="btn btn--danger btn--sm admin-del-booking" data-ref="${b.ref}">Delete</button></td>
+    </tr>`).join('') : `<tr><td colspan="10" style="color:var(--slate)">No bookings yet.</td></tr>`;
+
+  const mTbody = document.querySelector('#adminMessagesTable tbody');
+  mTbody.innerHTML = messages.length ? messages.map((m,i)=>`
+    <tr>
+      <td>${m.name}</td><td>${m.email}</td><td style="max-width:320px;">${m.message}</td>
+      <td>${new Date(m.createdAt).toLocaleString('en-AU')}</td>
+      <td><button class="btn btn--danger btn--sm admin-del-message" data-idx="${i}">Delete</button></td>
+    </tr>`).join('') : `<tr><td colspan="5" style="color:var(--slate)">No messages yet.</td></tr>`;
+
+  bTbody.querySelectorAll('.admin-del-booking').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      if(!confirm('Delete this booking? This frees up its dates.')) return;
+      const all = await loadBookings();
+      await saveBookings(all.filter(x=>x.ref!==btn.dataset.ref));
+      renderAdmin();
+    });
+  });
+  mTbody.querySelectorAll('.admin-del-message').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      if(!confirm('Delete this message?')) return;
+      const all = (await loadMessages()).slice().sort((a,b)=> new Date(b.createdAt) - new Date(a.createdAt));
+      all.splice(Number(btn.dataset.idx),1);
+      await saveMessages(all);
+      renderAdmin();
+    });
+  });
+}
+
+/* ===================================================================
+   INIT
+   =================================================================== */
+document.getElementById('footerYear').textContent = new Date().getFullYear();
+if(!hasStorage) document.getElementById('demoBanner').classList.remove('hidden');
+renderHomeTeaser();
+route();
+</script>
+</body>
+</html>
